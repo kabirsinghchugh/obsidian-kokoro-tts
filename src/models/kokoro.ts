@@ -9,7 +9,7 @@ import {
 } from "./tts-model";
 import { AudioData } from "./tts-model";
 
-const DEEPINFRA_API_URL = "https://api.deepinfra.com/v1/inference";
+const DEEPINFRA_API_URL = "https://api.deepinfra.com/v1/audio/speech";
 
 export const kokoroTextToSpeech: TTSModel = {
   call: kokoroCallTextToSpeech,
@@ -59,13 +59,15 @@ export async function kokoroCallTextToSpeech(
 ): Promise<AudioData> {
   const model = options.model || "hexgrad/Kokoro-82M";
   const body: Record<string, string> = {
-    text,
+    model,
+    input: text,
+    response_format: "mp3",
   };
   if (options.voice) {
     body.voice = options.voice;
   }
 
-  const response = await fetch(`${DEEPINFRA_API_URL}/${model}`, {
+  const response = await fetch(DEEPINFRA_API_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${options.apiKey}`,
@@ -83,14 +85,14 @@ export async function kokoroCallTextToSpeech(
 
   return {
     data: arrayBuffer,
-    format: "wav",
+    format: "mp3",
   };
 }
 
 export async function validate200Kokoro(response: Response) {
   const getErrorMessage = (body: unknown) => {
     const err = body as Record<string, unknown> | undefined;
-    // DeepInfra error format: { error: string, detail: ... } or { message: string }
+    // DeepInfra error format: { error: { message, type, code, param } } or { message, detail }
     const errorObj = err?.error as Record<string, unknown> | undefined;
     return {
       error: {

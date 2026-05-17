@@ -39,7 +39,7 @@ describe("Kokoro TTS (DeepInfra)", () => {
 
     expect(error).toBeUndefined();
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/v1/inference/"),
+      "https://api.deepinfra.com/v1/audio/speech",
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer valid_key",
@@ -85,9 +85,9 @@ describe("Kokoro TTS (DeepInfra)", () => {
     );
 
     expect(buffer.data.byteLength).toBe(8);
-    expect(buffer.format).toBe("wav");
+    expect(buffer.format).toBe("mp3");
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/v1/inference/hexgrad/Kokoro-82M"),
+      "https://api.deepinfra.com/v1/audio/speech",
       expect.objectContaining({
         method: "POST",
         body: expect.stringContaining("Hello world"),
@@ -114,7 +114,7 @@ describe("Kokoro TTS (DeepInfra)", () => {
     ).rejects.toThrow(TTSErrorInfo);
   });
 
-  it("call includes voice in request body when provided", async () => {
+  it("call includes voice and model in request body", async () => {
     const mockAudio = new ArrayBuffer(8);
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
@@ -135,6 +135,9 @@ describe("Kokoro TTS (DeepInfra)", () => {
       (vi.mocked(fetch).mock.calls[0] as any[])[1].body,
     );
     expect(callBody.voice).toBe("am_adam");
+    expect(callBody.model).toBe("hexgrad/Kokoro-82M");
+    expect(callBody.input).toBe("Hello");
+    expect(callBody.response_format).toBe("mp3");
   });
 
   it("validateConnection returns error when API key is missing", async () => {
