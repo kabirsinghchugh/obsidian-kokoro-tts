@@ -1,0 +1,10 @@
+{
+  "id": "kokoro-tts",
+  "name": "Kokoro TTS",
+  "version": "0.1.0",
+  "minAppVersion": "0.15.0",
+  "description": "Highlight and speak text from your notes using Kokoro text to speech via DeepInfra.",
+  "author": "Kabir Chugh",
+  "authorUrl": "https://github.com/kabirsinghchugh",
+  "isDesktopOnly": false
+}
